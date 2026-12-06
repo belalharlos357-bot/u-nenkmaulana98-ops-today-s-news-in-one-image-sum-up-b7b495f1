@@ -1,4 +1,4 @@
-# Sunday 6 December 2026: 17 dated, sourced stories — Gambia 18.87% counted, Barrow 49.0%; Ukraine 12 dead, 22 hurt; BTC tops $44,000; five verdicts today
+# Sunday 6 December 2026: 9 stories reported today — F-16 friendly-fire probe leads; Ukraine toll 12, drone hits Christmas-tree crowd; Gambia Barrow 55.6% on 21 of 53; F1 finale inside
 
 [![make.fun · u-nenkmaulana98-ops-today-s-news-in-one-image-sum-up-b7b495f1](https://make.fun/badge/u-nenkmaulana98-ops-today-s-news-in-one-image-sum-up-b7b495f1.svg)](https://make.fun/bounty/u-nenkmaulana98-ops-today-s-news-in-one-image-sum-up-b7b495f1?utm_source=github&utm_medium=readme&utm_campaign=u-nenkmaulana98-ops-today-s-news-in-one-image-sum-up-b7b495f1)
 [![rank](https://make.fun/badge/u-nenkmaulana98-ops-today-s-news-in-one-image-sum-up-b7b495f1/belalharlos357-bot/u-nenkmaulana98-ops-today-s-news-in-one-image-sum-up-b7b495f1/rank.svg)](https://make.fun/bounty/u-nenkmaulana98-ops-today-s-news-in-one-image-sum-up-b7b495f1/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-nenkmaulana98-ops-today-s-news-in-one-image-sum-up-b7b495f1)
@@ -7,27 +7,26 @@
 Competition: [Today's News in One Image: sum up Sunday 6 December 2026 in a single page](https://make.fun/c/u-nenkmaulana98-ops-today-s-news-in-one-image-sum-up-b7b495f1)
 
 A newspaper front page for Sunday 6 December 2026 (UTC), drawn offline by
-`render.py` (PIL, 2x supersampled to 1024x1024) and delivered by `main.ts`
-(pure Node stdlib, sha256-pinned).
+`render.py` (PIL, 2x supersampled to 1024x1024, palette-quantised) and
+delivered by `main.ts` (pure Node stdlib, sha256-pinned).
 
-R3 is a slot refresh on the frozen R2 layout — **SUNDAY DECIDES** — with
-slot data re-verified dual-source at the 05:35Z edition. The hero holds
-Ukraine's Saturday toll at 12 (Reuters full-Saturday count, AP 10
-overnight printed two-sided) and adds Saturday evening's 22 hurt in
-Zaporizhzhia. The right rail runs the five verdicts that land today:
-Gambia's count advanced to 18.87% reporting (Barrow 49.0%, IEC declares
-tonight), Eisenkot's midnight deadline after six B'Yachad MKs joined
-Yashar, the F1 finale at 13:00Z (grid unchanged), chess Game 10 at
-14:00Z, and the beach-soccer final at 18:30Z. Three secondary cards
-(Reko Diq with India's rejection of the proxy claim, MI6's 600k+ estimate,
-the Fujian tunnel fire) and an 8-item brief set (6 cards plus a Sunday
-market strip: BTC $44,023 at 05:28Z) complete 17 dated, sourced stories,
-9 of them updated Sunday. Every story carries a date chip, a named
-source and a RESULT / TODAY / LIVE status; previews print UTC times,
-never results; disputed tolls are printed two-sided; a date-check panel
-states the inclusion rule on the page.
+The final edition rebuilds the page around nine stories reported today,
+each card carrying its source and the 6 Dec 2026 reporting date with the
+event day stated in the text. The headline is the U.S. friendly-fire
+probe into Friday's F-16 loss off Hormuz (pilot rescued by drone boat;
+cause unconfirmed, both sides attributed). Ukraine's Saturday toll of 12
+(Reuters; AP overnight count 10 printed two-sided) runs with the drone
+strike on the Zaporizhzhia Christmas-tree crowd. Gambia's count stands
+at 21 of 53 IEC sheets (Barrow 55.6%, chairman not yet declared). Fort
+Hood's firing-squad execution, the Reko Diq hostage killings, the Fujian
+tunnel fire, the overnight Redkino missile-fuel plant strike, Bitcoin's
+weakest-week Sunday close watch, and Raphinha's 100th Barcelona goal
+complete the nine. A TODAY'S VERDICTS band tracks Gambia (counting),
+Eisenkot (expected), the F1 Abu Dhabi finale, chess Game 10 and the
+beach-soccer final; background items are isolated in a labelled footer
+band. Two pre-verified templates share one layout: LIVE (race not
+finished) and RESULT (flipped only on dual-source confirmation).
 
-Verification (see REPORT-r3.md): render x3 byte-identical, sandbox x2
-(read-only bot, cwd=/, single core, uid 65534, no ffmpeg on PATH)
-byte-identical, slowest single run 5.82s of a 60s budget, per-story
-date audit 17/17.
+Verification (see REPORT-final.md): both templates render x3 and
+sandbox x2 byte-identical, slowest run within the 30s safety margin,
+per-story date audit passed, final hashes pinned.
