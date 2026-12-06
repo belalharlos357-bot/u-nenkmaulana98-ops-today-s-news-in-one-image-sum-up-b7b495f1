@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
-"""news5 R1: Sunday 6 December 2026 in one image.
+"""news5 R2: Sunday 6 December 2026 in one image.
 
 Competition u-nenkmaulana98-ops-today-s-news-in-one-image-sum-up-b7b495f1.
-Spine: SUNDAY DECIDES - five verdicts land today. Every card carries a
-date chip (6 DEC / 5 DEC / 4 DEC BG / 3 DEC BG), a named source and a
-three-state status bar: RESULT (settled) / TODAY (scheduled today, UTC
-time shown) / LIVE (moving now). Previews never print results; disputed
-tolls are printed two-sided. Data slots below were dual-source verified
-at 2026-12-05 18:50Z and rechecked before render (see NOTE.md).
+R2 is a structural rebuild of the R1 page (which ranked 2009/2446):
+one hero headline (Ukraine Sunday toll update), a right-hand SUNDAY
+DECIDES verdict rail with a Gambia early-count bar chart, three
+secondary cards with big-number visuals, an 8-item brief set (6 brief
+cards + a Sunday market strip), a labelled locator map inside the hero,
+and a serif nameplate with an edition line. Every story carries a date
+chip, a named source and a RESULT / TODAY / LIVE status; previews print
+UTC times, never results; disputed tolls are printed two-sided.
 
-Drawn at 2x, downscaled to 1024x1024, saved as a true PNG.
+Data slots were re-verified at build time 2026-12-06 01:41-01:50Z
+(see REPORT-r2.md for sources per slot). Drawn at 2x, downscaled to
+1024x1024, saved as a true PNG.
 """
 import math
 import os
@@ -22,17 +26,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "assets")
 
 # ------------------------------------------------------------- data slots
-# R1 values after the pre-render recheck (2026-12-06 ~03:00 CST).
-SLOT_REKODIQ = "Govt late Sat: operation complete, 8 dead, 1,000+ out"
-SLOT_GAMBIA = "Counting under way; IEC declares Sunday night"
-SLOT_KYIV_TOLL = "Zelensky 4 dead; AP Kyiv 2 dead, 17 hurt"
-SLOT_EISENKOT = "Mandate expires today; +14d extension possible"
-SLOT_F1 = "Lights out 13:00Z; Hadjar pole 1:23.956"
-SLOT_CHESS_OPEN = "Game 10 at 14:00Z; Sindarov leads 5.5-3.5"
-SLOT_BTC = "$43,376 at 18:37Z Sat (Finnhub); Sat low $41,400"
-COMPILED = "compiled 01:00 UTC Sunday - every story dated & sourced"
+# Values after the build-time recheck (2026-12-06 01:41-01:50Z).
+SLOT_EDITION = "01:50Z"
+SLOT_UKRAINE_TOLL = 12  # Reuters Sat: >=12 killed overnight + Saturday
+SLOT_GAMBIA_REPORTING = "7.54% reporting - 00:37Z"
+SLOT_BTC_SUN = "$43,576"        # Finnhub Binance BTC/USDT 01:31:50Z
+SLOT_BTC_SUN_LOW = "$40,833"    # Finnhub Sunday low
+SLOT_BTC_SAT_LOW = "$41,400"    # Reuters Sat 13:05Z $41,399.77
 
 SERIF_K = "NotoSerifDisplay-Black.ttf"
+SERIF_B = "NotoSerifDisplay-Bold.ttf"
+SERIF = "NotoSerif-Regular.ttf"
 BOLD = "NotoSans-Bold.ttf"
 REG = "NotoSans-Regular.ttf"
 SEMI = "NotoSans-SemiBold.ttf"
@@ -52,6 +56,7 @@ GREEN = (16, 120, 64)
 TEAL = (8, 108, 108)
 ORANGE = (196, 100, 16)
 BROWN = (144, 82, 30)
+PURPLE = (104, 64, 140)
 EDGE = (204, 200, 190)
 WHITE = (255, 255, 255)
 
@@ -98,482 +103,489 @@ def fit(text, name, size, max_w, floor=8.0):
     return F(name, floor)
 
 
-def badge(cx, cy, text, size=24):
-    f = F(COND_K, size)
-    w = tw(text, f)
-    d.rounded_rectangle([(cx - w / 2 - 9) * S, (cy - size * 0.76) * S,
-                         (cx + w / 2 + 9) * S, (cy + size * 0.76) * S],
-                        radius=9 * S, fill=RED)
-    d.text((cx * S, cy * S), text, font=f, fill=WHITE, anchor="mm")
-
-
 def panel(x, y, w, h, fill=WHITE):
     d.rounded_rectangle([x * S, y * S, (x + w) * S, (y + h) * S],
                         radius=10 * S, fill=fill, outline=EDGE, width=2 * S)
 
 
-def date_chip(x, y, text):
-    """Date chip pinned to the top-right of a scene box (x,y = scene origin)."""
-    f = F(COND_K, 11)
+def chip(x_right, y, text, fill=NAVY, fg=GOLD, size=11):
+    """Date chip whose right edge sits at x_right, top at y."""
+    f = F(COND_K, size)
     w = tw(text, f) + 14
-    d.rounded_rectangle([(x - w) * S, y * S, x * S, (y + 17) * S],
-                        radius=5 * S, fill=NAVY)
-    d.text(((x - w / 2) * S, (y + 8.5) * S), text, font=f, fill=GOLD,
+    d.rounded_rectangle([(x_right - w) * S, y * S, x_right * S, (y + 17) * S],
+                        radius=5 * S, fill=fill)
+    d.text(((x_right - w / 2) * S, (y + 8.5) * S), text, font=f, fill=fg,
            anchor="mm")
+    return w
+
+
+def status_bar(x, y, w, status, text):
+    label_col, bar_bg, bar_fg = STATUS_STYLE[status]
+    d.rectangle([x * S, y * S, (x + w) * S, (y + 17) * S], fill=bar_bg)
+    d.text(((x + 6) * S, (y + 2.5) * S), status, font=F(COND_K, 10),
+           fill=label_col)
+    lw = tw(status, F(COND_K, 10)) + 8
+    rf = fit(text, COND_B, 10.5, w - 14 - lw, floor=8.5)
+    assert tw(text, rf) <= w - 12 - lw + 2, f"status overflow: {text}"
+    d.text(((x + 6 + lw) * S, (y + 2.5) * S), text, font=rf, fill=bar_fg)
+
+
+def para(x, y, text, name, size, max_w, fill, max_lines, leading=1.24):
+    f = F(name, size)
+    lines = wrap(text, f, max_w)
+    assert len(lines) <= max_lines, f"para overflow ({len(lines)}): {text[:50]}"
+    for ln in lines:
+        d.text((x * S, y * S), ln, font=f, fill=fill)
+        y += size * leading
+    return y
 
 
 # ---------------------------------------------------------------- masthead
-d.rectangle([0, 0, W, 80 * S], fill=NAVY)
-d.text((18 * S, 6 * S), "THE WORLD IN ONE DAY", font=F(COND_K, 42), fill=WHITE)
-d.text((19 * S, 50 * S), "SUNDAY 6 DECEMBER 2026 - SUNDAY DECIDES",
-       font=F(COND_K, 22), fill=GOLD)
-d.text((W - 18 * S, 8 * S), "24 DATED STORIES", font=F(COND_K, 21),
+# R2-8: serif nameplate + edition furniture; honesty framed as freshness.
+d.rectangle([0, 0, W, 94 * S], fill=NAVY)
+d.text((18 * S, 8 * S), "The World in One Day", font=F(SERIF_K, 40),
+       fill=WHITE)
+d.text((19 * S, 54 * S), "SUNDAY 6 DECEMBER 2026",
+       font=F(COND_K, 24), fill=GOLD)
+d.text((19 * S, 79 * S),
+       f"{SLOT_EDITION} EDITION - COUNTED, DATED, SOURCED",
+       font=F(COND_B, 12), fill=(166, 186, 216))
+d.text((W - 18 * S, 10 * S), "17 DATED STORIES", font=F(COND_K, 21),
        fill=(216, 230, 250), anchor="ra")
-d.text((W - 18 * S, 34 * S), "FIVE VERDICTS LAND TODAY - MAP + DATE CHECK",
+d.text((W - 18 * S, 36 * S), "FIVE VERDICTS LAND TODAY",
        font=F(COND_B, 14), fill=(216, 230, 250), anchor="ra")
-d.text((W - 18 * S, 57 * S), COMPILED, font=F(REG, 11.5),
-       fill=(166, 186, 216), anchor="ra")
+d.text((W - 18 * S, 56 * S), "8 updated Sunday - background labelled",
+       font=F(REG, 11.5), fill=(166, 186, 216), anchor="ra")
+d.text((W - 18 * S, 74 * S), "locator map + date check inside",
+       font=F(REG, 11.5), fill=(166, 186, 216), anchor="ra")
+d.line([0, 94 * S, W, 94 * S], fill=GOLD, width=3 * S)
 
-# ------------------------------------------------------- verdict timeline
-d.rectangle([0, 80 * S, W, 116 * S], fill=NAVY2)
-d.text((18 * S, 84 * S), "SUNDAY, VERDICT BY VERDICT (UTC)",
-       font=F(COND_B, 13), fill=GOLD)
-clock = [("01:00", "this page filed"), ("TODAY", "Eisenkot deadline"),
-         ("13:00", "F1 lights out"), ("14:00", "chess G10"),
-         ("TONIGHT", "Gambia declared"), ("15:35", "entries close")]
-cx = 18
-for i, (t, label) in enumerate(clock):
-    d.text((cx * S, 99 * S), t, font=F(COND_K, 15), fill=WHITE)
-    cx += tw(t, F(COND_K, 15)) + 6
-    d.text((cx * S, 101 * S), label, font=F(SEMI, 12.5), fill=(204, 220, 244))
-    cx += tw(label, F(SEMI, 12.5)) + 12
-    if i < len(clock) - 1:
-        d.text((cx * S, 99 * S), ">", font=F(BOLD, 15), fill=GOLD)
-        cx += 12
-assert cx < 1012, f"timeline overflow {cx}"
-
-# ------------------------------------------------------------- number hooks
-d.rectangle([0, 116 * S, W, 152 * S], fill=WHITE)
-d.line([0, 152 * S, W, 152 * S], fill=GOLD, width=3 * S)
-hooks = [("1,000+", "REKO DIQ OUT"), ("123", "DRONES OVER UKRAINE"),
-         ("1,146,474", "GAMBIA VOTERS"), ("1:23.956", "HADJAR POLE"),
-         ("5.5-3.5", "SINDAROV LEADS"), ("$41,400", "BTC SAT LOW")]
-col = 1024 / len(hooks)
-for i, (num, lab) in enumerate(hooks):
-    cxx = col * i + col / 2
-    d.text((cxx * S, 119 * S), num, font=F(COND_K, 20), fill=RED, anchor="ma")
-    d.text((cxx * S, 141 * S), lab, font=F(COND_B, 9.5), fill=GREY, anchor="ma")
-
-# ------------------------------------------------------------------- scenes
-def sc_mine(x, y, w, h):
-    d.rectangle([x * S, y * S, (x + w) * S, (y + h) * S], fill=(238, 224, 200))
-    d.polygon([(x * S, (y + h) * S), ((x + w * 0.30) * S, (y + h * 0.30) * S),
-               ((x + w * 0.52) * S, (y + h) * S)], fill=(176, 140, 96))
-    d.polygon([((x + w * 0.40) * S, (y + h) * S),
-               ((x + w * 0.66) * S, (y + h * 0.42) * S),
-               ((x + w * 0.88) * S, (y + h) * S)], fill=(150, 114, 74))
-    for i in range(3):
-        hx = x + w * (0.08 + i * 0.13)
-        d.rectangle([hx * S, (y + h * 0.72) * S, (hx + w * 0.10) * S,
-                     (y + h * 0.86) * S], fill=(240, 240, 244))
-        d.polygon([(hx * S, (y + h * 0.72) * S),
-                   ((hx + w * 0.05) * S, (y + h * 0.64) * S),
-                   ((hx + w * 0.10) * S, (y + h * 0.72) * S)], fill=(120, 84, 48))
-    d.text(((x + w * 0.30) * S, (y + 6) * S), "CHAGAI - BARRICK CAMP",
-           font=F(COND_B, 10), fill=NAVY, anchor="ma")
-    badge(x + w * 0.74, y + h * 0.34, "1,000+ OUT", 20)
+# Layout anchors (R2-1 hero 660x300, R2-2 rail 330 wide).
+HX, HY, HW, HH = 12, 102, 664, 322          # hero
+RX, RW = 684, 328                            # verdict rail
+RY, RH = 102, 518                            # rail spans hero+secondary
+SY, SH = 432, 188                            # secondary row
 
 
-def sc_marbles(x, y, w, h):
-    d.rectangle([x * S, y * S, (x + w) * S, (y + h) * S], fill=(224, 238, 226))
-    for i, c in enumerate([(196, 30, 36), (28, 96, 184), (232, 168, 30)]):
-        bx = x + w * (0.16 + i * 0.24)
-        d.rectangle([bx * S, (y + h * 0.46) * S, (bx + w * 0.17) * S,
-                     (y + h * 0.86) * S], fill=(70, 78, 92))
-        d.ellipse([(bx + w * 0.045) * S, (y + h * 0.28) * S,
-                   (bx + w * 0.125) * S, (y + h * 0.28 + w * 0.08) * S], fill=c)
-    d.text(((x + w * 0.5) * S, (y + 6) * S), "MARBLE VOTE - 1,773 STATIONS",
-           font=F(COND_B, 10), fill=NAVY, anchor="ma")
-    badge(x + w * 0.80, y + h * 0.72, "TONIGHT", 20)
+# ------------------------------------------------------------------- hero
+# R2-1: single hero headline - Ukraine Sunday toll update.
+# R2-7: locator map embedded in the hero (labelled pins), world map deleted.
+panel(HX, HY, HW, HH)
+chip(HX + HW - 10, HY + 10, "SUN UPDATE", fill=RED, fg=WHITE)
+d.text(((HX + 14) * S, (HY + 10) * S),
+       "EUROPE - UKRAINE WAR - REUTERS / AP - 5-6 DEC",
+       font=F(COND_B, 12), fill=RED)
+hero_head = "12 DEAD AS RUSSIA TARGETS THE DAM"
+hf = F(COND_K, 35)
+hl = wrap(hero_head, hf, HW - 28)
+assert len(hl) <= 2, "hero headline too long"
+ty = HY + 30
+for ln in hl:
+    d.text(((HX + 14) * S, ty * S), ln, font=hf, fill=INK)
+    ty += 38
+# R2-5: WHY IT MATTERS deck (serif, sourced stakes only).
+ty = para(HX + 14, ty + 1,
+          "WHY IT MATTERS: the Kaniv dam carries the town's only road "
+          "across the Dnipro - and Ukraine says it has no interceptors "
+          "for the ballistic missiles that hit it.",
+          SERIF, 13.5, HW - 28, (74, 54, 20), 2, leading=1.22)
 
-
-def sc_kyiv(x, y, w, h):
-    d.rectangle([x * S, y * S, (x + w) * S, (y + h) * S], fill=(40, 52, 74))
-    d.rectangle([(x + w * 0.08) * S, (y + h * 0.58) * S, (x + w * 0.92) * S,
-                 (y + h * 0.72) * S], fill=(120, 134, 160))
-    for i in range(4):
-        gx = x + w * (0.16 + i * 0.20)
-        d.rectangle([gx * S, (y + h * 0.72) * S, (gx + w * 0.10) * S,
-                     (y + h * 0.92) * S], fill=(70, 84, 110))
-    pts = [((x + px) * S, (y + h * 0.96 + 2 * math.sin(px / 10)) * S)
-           for px in range(4, int(w), 6)]
-    d.line(pts, fill=(110, 170, 220), width=3 * S)
-    dx, dy = x + w * 0.72, y + h * 0.24
-    d.ellipse([(dx - 6) * S, (dy - 6) * S, (dx + 6) * S, (dy + 6) * S],
+# Hero visual row: dam cross-section (left) + locator map (right).
+VY = ty + 6
+VH = 104
+# Dam panel.
+DX, DW = HX + 14, 404
+d.rectangle([DX * S, VY * S, (DX + DW) * S, (VY + VH) * S], fill=(40, 52, 74))
+d.text(((DX + 10) * S, (VY + 5) * S), "KANIV DAM - DNIPRO RIVER CROSS-SECTION",
+       font=F(COND_B, 10.5), fill=WHITE)
+# Reservoir + dam body + road deck.
+d.rectangle([(DX + 8) * S, (VY + 30) * S, (DX + 150) * S, (VY + 62) * S],
+            fill=(86, 150, 204))
+d.polygon([((DX + 150) * S, (VY + 26) * S), ((DX + 196) * S, (VY + 26) * S),
+           ((DX + 214) * S, (VY + 88) * S), ((DX + 138) * S, (VY + 88) * S)],
+          fill=(150, 164, 186))
+d.rectangle([(DX + 140) * S, (VY + 22) * S, (DX + 206) * S, (VY + 27) * S],
+            fill=(210, 216, 226))
+d.line([(DX + 140) * S, (VY + 24.5) * S, (DX + 206) * S, (VY + 24.5) * S],
+       fill=RED, width=2 * S)
+for gx in (158, 176, 194):
+    d.rectangle([(DX + gx) * S, (VY + 62) * S, (DX + gx + 10) * S,
+                 (VY + 86) * S], fill=(70, 84, 110))
+pts = [((DX + 214 + px) * S, (VY + 92 + 2 * math.sin(px / 10)) * S)
+       for px in range(0, 180, 6)]
+d.line(pts, fill=(110, 170, 220), width=3 * S)
+d.text(((DX + 12) * S, (VY + 66) * S), "reservoir", font=F(REG, 9.5),
+       fill=(216, 230, 250))
+d.text(((DX + 232) * S, (VY + 66) * S), "road over dam: CLOSED",
+       font=F(COND_B, 10.5), fill=(255, 196, 160))
+d.text(((DX + 232) * S, (VY + 80) * S), "only Dnipro crossing for Kaniv",
+       font=F(REG, 9.5), fill=(216, 230, 250))
+# Drone-wave glyphs + impact marker.
+for i, (ox, oy) in enumerate([(262, 30), (292, 22), (322, 32), (350, 24)]):
+    cxp, cyp = DX + ox, VY + oy
+    d.ellipse([(cxp - 4) * S, (cyp - 4) * S, (cxp + 4) * S, (cyp + 4) * S],
               fill=(16, 16, 20))
-    for ox, oy in [(-13, -9), (13, -9), (-13, 9), (13, 9)]:
-        d.ellipse([(dx + ox - 3.5) * S, (dy + oy - 3.5) * S,
-                   (dx + ox + 3.5) * S, (dy + oy + 3.5) * S], fill=RED)
-        d.line([dx * S, dy * S, (dx + ox) * S, (dy + oy) * S],
-               fill=(16, 16, 20), width=2 * S)
-    d.text(((x + w * 0.30) * S, (y + 6) * S), "KANIV DAM - DNIPRO",
-           font=F(COND_B, 10), fill=WHITE, anchor="ma")
-    badge(x + w * 0.26, y + h * 0.36, "123 DRONES", 19)
+    for ax, ay in [(-9, -6), (9, -6), (-9, 6), (9, 6)]:
+        d.ellipse([(cxp + ax - 2.5) * S, (cyp + ay - 2.5) * S,
+                   (cxp + ax + 2.5) * S, (cyp + ay + 2.5) * S], fill=RED)
+d.text(((DX + 256) * S, (VY + 42) * S), "123 drones + 25 cruise missiles",
+       font=F(COND_B, 10.5), fill=WHITE)
+d.text(((DX + 256) * S, (VY + 54) * S), "cruise all downed (Kyiv); ballistics hit",
+       font=F(REG, 9.5), fill=(216, 230, 250))
+
+# Locator map: Ukraine outline (stylised) with three labelled pins.
+LX, LW = DX + DW + 10, HW - 28 - DW - 10
+d.rectangle([LX * S, VY * S, (LX + LW) * S, (VY + VH) * S],
+            fill=(236, 242, 248), outline=EDGE, width=1 * S)
+d.text(((LX + 8) * S, (VY + 4) * S), "WHERE: UKRAINE", font=F(COND_K, 10),
+       fill=NAVY)
+# Stylised Ukraine border polygon inside the locator box.
+ux0, uy0 = LX + 14, VY + 22
+uw, uh = LW - 28, VH - 34
+border = [(0.02, 0.30), (0.10, 0.12), (0.24, 0.06), (0.40, 0.10),
+          (0.55, 0.04), (0.72, 0.10), (0.88, 0.16), (0.98, 0.30),
+          (0.94, 0.48), (0.98, 0.62), (0.84, 0.74), (0.70, 0.70),
+          (0.58, 0.86), (0.44, 0.80), (0.30, 0.88), (0.16, 0.76),
+          (0.04, 0.58)]
+d.polygon([((ux0 + fx * uw) * S, (uy0 + fy * uh) * S) for fx, fy in border],
+          fill=(198, 214, 234), outline=NAVY2, width=1 * S)
+# Dnipro river line.
+river = [(0.52, 0.08), (0.50, 0.26), (0.56, 0.44), (0.60, 0.62), (0.62, 0.84)]
+d.line([((ux0 + fx * uw) * S, (uy0 + fy * uh) * S) for fx, fy in river],
+       fill=(28, 108, 178), width=2 * S)
+pins = [("Kyiv", 0.47, 0.24, "r"), ("Kaniv dam", 0.53, 0.38, "r"),
+        ("Zaporizhzhia", 0.66, 0.66, "l")]
+for name, fx, fy, side in pins:
+    px, py = ux0 + fx * uw, uy0 + fy * uh
+    d.ellipse([(px - 4) * S, (py - 4) * S, (px + 4) * S, (py + 4) * S],
+              fill=RED, outline=WHITE, width=1 * S)
+    if side == "r":
+        d.text(((px + 7) * S, (py - 6) * S), name, font=F(COND_B, 10),
+               fill=INK)
+    else:
+        d.text(((px - 7) * S, (py - 6) * S), name, font=F(COND_B, 10),
+               fill=INK, anchor="ra")
+
+# Toll composition bar (Reuters segments; sums to the >=12 headline toll).
+BY = VY + VH + 8
+d.text(((HX + 14) * S, BY * S),
+       "SATURDAY TOLL, BY PLACE (REUTERS): 4 IN THE MORNING -> 12 BY NIGHT",
+       font=F(COND_K, 11), fill=NAVY)
+segments = [("Zaporizhzhia city 4", 4, RED),
+            ("Balabyne 2", 2, ORANGE),
+            ("Kyiv + Kharkiv (morning) 4", 4, NAVY2),
+            ("Rivne 1", 1, TEAL),
+            ("Izium 1", 1, PURPLE)]
+assert sum(n for _, n, _ in segments) == SLOT_UKRAINE_TOLL
+bar_x, bar_w = HX + 14, HW - 28
+bar_y, bar_h = BY + 16, 20
+cx = bar_x
+for label, n, col in segments:
+    seg_w = bar_w * n / SLOT_UKRAINE_TOLL
+    d.rectangle([cx * S, bar_y * S, (cx + seg_w) * S, (bar_y + bar_h) * S],
+                fill=col)
+    lf = fit(label, COND_B, 10, seg_w - 6, floor=7.5)
+    if tw(label, lf) <= seg_w - 4:
+        d.text(((cx + seg_w / 2) * S, (bar_y + bar_h / 2) * S), label,
+               font=lf, fill=WHITE, anchor="mm")
+    cx += seg_w
+body_y = para(HX + 14, bar_y + bar_h + 5,
+              "Kyiv police: 2 dead, 17 hurt in the capital. Prime "
+              "Minister Koretskyi: the Kaniv plant was a primary target. "
+              "AP's overnight window counts 10; Reuters' full-Saturday "
+              "count is 12 - both printed, neither hidden.",
+              REG, 12, HW - 28, BODY, 2)
+assert body_y <= HY + HH - 24, f"hero overflow {body_y}"
+status_bar(HX + 6, HY + HH - 23, HW - 12, "RESULT",
+           "toll updated Sunday - Reuters / AP")
 
 
-def sc_tanker(x, y, w, h):
-    d.rectangle([x * S, y * S, (x + w) * S, (y + h) * S], fill=(204, 228, 242))
-    pts = [((x + px) * S, (y + h * 0.86 + 3 * math.sin(px / 12)) * S)
-           for px in range(4, int(w), 6)]
-    d.line(pts, fill=(28, 108, 178), width=3 * S)
-    sx, sy = x + w * 0.05, y + h * 0.58
-    d.polygon([(sx * S, sy * S), ((sx + w * 0.52) * S, sy * S),
-               ((sx + w * 0.47) * S, (sy + h * 0.17) * S),
-               ((sx + 8) * S, (sy + h * 0.17) * S)], fill=(58, 68, 88))
-    for fx, fh in [(0.16, 0.20), (0.30, 0.28)]:
-        px = x + w * fx
-        d.polygon([(px * S, sy * S), ((px + 9) * S, (sy - h * fh) * S),
-                   ((px + 18) * S, sy * S)], fill=(236, 108, 18))
-    mx, my = x + w * 0.30, y + h * 0.24
-    d.ellipse([(mx - 7.5) * S, (my - 7.5) * S, (mx + 7.5) * S, (my + 7.5) * S],
-              fill=(28, 28, 34))
-    for ang in range(0, 360, 60):
-        d.line([mx * S, my * S, (mx + 12 * math.cos(math.radians(ang))) * S,
-                (my + 12 * math.sin(math.radians(ang))) * S],
-               fill=(28, 28, 34), width=3 * S)
-    d.text(((x + w * 0.30) * S, (y + h * 0.90) * S), "KHASAB - MUSANDAM",
-           font=F(COND_B, 9.5), fill=NAVY, anchor="ma")
-    badge(x + w * 0.74, y + h * 0.68, "3 HIT?", 19)
-
-
-def sc_parliament(x, y, w, h):
-    d.rectangle([x * S, y * S, (x + w) * S, (y + h) * S], fill=(236, 230, 214))
-    bx, by = x + w * 0.14, y + h * 0.34
-    d.polygon([(bx * S, by * S), ((bx + w * 0.30) * S, (by - h * 0.20) * S),
-               ((bx + w * 0.60) * S, by * S)], fill=(90, 70, 44))
-    for i in range(5):
-        cxp = bx + w * (0.05 + i * 0.125)
-        d.rectangle([cxp * S, by * S, (cxp + w * 0.05) * S, (y + h * 0.82) * S],
-                    fill=(160, 140, 104))
-    d.rectangle([bx * S, (y + h * 0.82) * S, (bx + w * 0.60) * S,
-                 (y + h * 0.90) * S], fill=(90, 70, 44))
-    d.text(((x + w * 0.30) * S, (y + h * 0.06) * S), "KNESSET",
-           font=F(COND_B, 9.5), fill=NAVY, anchor="ma")
-    badge(x + w * 0.76, y + h * 0.70, "48 v 53", 19)
-
-
-def sc_f1(x, y, w, h):
-    d.rectangle([x * S, y * S, (x + w) * S, (y + h) * S], fill=(52, 62, 88))
-    for i in range(6):
-        fx = x + 10 + i * (w - 20) / 6
-        d.rectangle([fx * S, (y + h * 0.78) * S, (fx + (w - 20) / 12) * S,
-                     (y + h * 0.90) * S], fill=WHITE if i % 2 == 0 else (30, 34, 48))
-    cy = y + h * 0.48
-    d.polygon([((x + w * 0.10) * S, cy * S), ((x + w * 0.34) * S, (cy - h * 0.16) * S),
-               ((x + w * 0.52) * S, (cy - h * 0.16) * S),
-               ((x + w * 0.66) * S, cy * S)], fill=RED)
-    d.rectangle([(x + w * 0.06) * S, (cy - h * 0.24) * S, (x + w * 0.14) * S,
-                 cy * S], fill=(200, 200, 210))
-    for wx in (0.20, 0.56):
-        d.ellipse([((x + w * wx) * S), ((cy - 2) * S),
-                   ((x + w * wx + 22) * S), ((cy + 20) * S)], fill=(12, 12, 16),
-                  outline=(200, 200, 210), width=2 * S)
-    d.text(((x + w * 0.42) * S, (y + 5) * S), "YAS MARINA - 58 LAPS",
-           font=F(COND_B, 9.5), fill=(216, 230, 250), anchor="ma")
-    badge(x + w * 0.74, y + h * 0.66, "13:00Z", 19)
-
-
-def sc_chess(x, y, w, h):
-    d.rectangle([x * S, y * S, (x + w) * S, (y + h) * S], fill=(236, 230, 218))
-    cell = min(12, h * 0.20)
-    for r in range(4):
-        for c in range(4):
-            if (r + c) % 2 == 0:
-                d.rectangle([((x + 9 + c * cell) * S), ((y + 7 + r * cell) * S),
-                             ((x + 9 + (c + 1) * cell) * S),
-                             ((y + 7 + (r + 1) * cell) * S)], fill=(68, 68, 78))
-    d.text(((x + w * 0.44) * S, (y + 4) * S), "GENEVA - GAME 10",
-           font=F(COND_K, 11), fill=GREEN, anchor="ma")
-    badge(x + w * 0.72, y + h * 0.68, "5.5-3.5", 19)
-
-
-def sc_btc(x, y, w, h):
-    d.rectangle([x * S, y * S, (x + w) * S, (y + h) * S], fill=(248, 228, 224))
-    pts = [((x + 12 + i * (w * 0.52 / 6)) * S, (y + h * fr) * S)
-           for i, fr in enumerate([0.18, 0.26, 0.22, 0.42, 0.58, 0.76, 0.68])]
-    d.line(pts, fill=RED, width=4 * S)
-    d.text(((x + w * 0.36) * S, (y + 4) * S), "BTC WEEKEND SLIDE",
-           font=F(COND_B, 9.5), fill=NAVY, anchor="ma")
-    badge(x + w * 0.74, y + h * 0.66, "$41.4K", 19)
-
-
-def sc_tunnel(x, y, w, h):
-    d.rectangle([x * S, y * S, (x + w) * S, (y + h) * S], fill=(246, 226, 202))
-    d.polygon([(x * S, (y + h) * S), ((x + w * 0.22) * S, (y + h * 0.22) * S),
-               ((x + w * 0.58) * S, (y + h * 0.22) * S),
-               ((x + w * 0.80) * S, (y + h) * S)], fill=(140, 116, 92))
-    d.pieslice([(x + w * 0.28) * S, (y + h * 0.40) * S, (x + w * 0.52) * S,
-                (y + h * 0.98) * S], start=180, end=360, fill=(40, 34, 30))
-    for fx, fh in [(0.34, 20), (0.40, 30), (0.46, 16)]:
-        px = x + w * fx
-        d.polygon([(px * S, (y + h * 0.62) * S), ((px + 7) * S, (y + h * 0.62 - fh) * S),
-                   ((px + 14) * S, (y + h * 0.62) * S)], fill=(236, 108, 18))
-    d.text(((x + w * 0.40) * S, (y + h * 0.05) * S), "JIKENG TUNNEL",
-           font=F(COND_B, 9.5), fill=NAVY, anchor="ma")
-    badge(x + w * 0.76, y + h * 0.70, "26 DEAD", 18)
-
-
-# -------------------------------------------------------------------- cards
-def card(x, y, w, h, kicker, kcolor, headline, body, scene_fn, scene_h,
-         head_size, body_size, status, status_text, chip):
-    panel(x, y, w, h)
-    scene_fn(x + 6, y + 6, w - 12, scene_h)
-    date_chip(x + w - 10, y + 10, chip)
-    ty = y + 6 + scene_h + 6
-    kf = fit(kicker, COND_B, 11.5, w - 22)
-    d.text(((x + 11) * S, ty * S), kicker, font=kf, fill=kcolor)
-    ty += 15
-    hf = F(COND_K, head_size)
-    hl = wrap(headline, hf, w - 22)
-    assert len(hl) <= 2, f"headline too long: {headline}"
-    for ln in hl:
-        d.text(((x + 11) * S, ty * S), ln, font=hf, fill=INK)
-        ty += head_size * 1.10
-    bf = F(REG, body_size)
-    bl = wrap(body, bf, w - 22)
-    assert len(bl) <= 3, f"body too long ({len(bl)} lines): {headline}"
-    for ln in bl:
-        d.text(((x + 11) * S, ty * S), ln, font=bf, fill=BODY)
-        ty += body_size * 1.24
-    label_col, bar_bg, bar_fg = STATUS_STYLE[status]
-    ry = y + h - 22
-    d.rectangle([(x + 6) * S, ry * S, (x + w - 6) * S, (y + h - 6) * S],
-                fill=bar_bg)
-    d.text(((x + 11) * S, (ry + 2) * S), status, font=F(COND_K, 9.5),
-           fill=label_col)
-    lw = tw(status, F(COND_K, 9.5)) + 8
-    rf = fit(status_text, COND_B, 10, w - 22 - lw, floor=8.0)
-    assert tw(status_text, rf) <= w - 22 - lw + 2, f"status overflow: {headline}"
-    d.text(((x + 11 + lw) * S, (ry + 2) * S), status_text, font=rf, fill=bar_fg)
-    assert ty <= y + h - 24, f"card overflow: {headline}"
-
-
-lead_y, lead_h = 158, 232
-lead_w = (1024 - 24 - 16) / 3
-card(12, lead_y, lead_w, lead_h, "ASIA - PAKISTAN - GOVT/AP - 5 DEC", RED,
-     "REKO DIQ RESCUE ENDS: 1,000+ OUT, 8 DEAD",
-     "Govt late Sat: SSG cleared the Barrick camp - 7 attackers killed, "
-     "1,000+ out. Dead: 3 foreign + 5 Pakistani workers, 1 soldier. "
-     "Earlier: 5 dead, ~24 held.",
-     sc_mine, 92, 19, 11.5, "RESULT", "toll unreconciled - Sunday follow-up",
-     "5 DEC")
-card(12 + lead_w + 8, lead_y, lead_w, lead_h,
-     "AFRICA - ELECTION - REUTERS/AJ - 6 DEC", GREEN,
-     "GAMBIA COUNTS MARBLES; VERDICT TONIGHT",
-     "1,146,474 voters cast marbles Saturday at 1,773 stations. "
-     "Barrow seeks a 3rd term vs 6 rivals. IEC declares the winner "
-     "Sunday night; no runoff.",
-     sc_marbles, 92, 19, 11.5, "TODAY", "IEC declares tonight - count under way",
-     "6 DEC")
-card(12 + 2 * (lead_w + 8), lead_y, lead_w, lead_h,
-     "EUROPE - UKRAINE WAR - REUTERS/AP - 5 DEC", RED,
-     "KYIV + KANIV DAM HIT; TOLL STILL MOVING",
-     "Sat: 123 drones, 25 cruise missiles downed (Kyiv); ballistics "
-     "hit Kyiv + Kaniv dam. Zelensky: 4 dead; AP: Kyiv 2 dead, 17 hurt. "
-     "No new Sat-night wave reported.",
-     sc_kyiv, 92, 19, 11.5, "RESULT", "6 regions lost power - Energy Ministry",
-     "5 DEC")
-
-mid_y = lead_y + lead_h + 6
-mid_w = (1024 - 24 - 16) / 3
-mid_h = 152
-mids = [
-    ("ASIA - GULF - REUTERS/CENTCOM - 4 DEC", ORANGE,
-     "IRAN: 3 TANKERS MINED IN HORMUZ",
-     "IRGC Fri: 3 hit mines since Thu night. Reuters: unverified. "
-     "CENTCOM: lanes mine-free, 4,000+ escorted. US F-16 down Fri; "
-     "pilot rescued.",
-     sc_tanker, "RESULT", "claim vs CENTCOM denial", "4 DEC"),
-    ("ASIA - ISRAEL - JPOST/TOI - 6 DEC", NAVY2,
-     "EISENKOT'S CLOCK RUNS OUT TODAY",
-     "28-day mandate ends Sunday: present a government or seek +14 "
-     "days from Herzog. Bloc 48 seats vs Netanyahu 53; rabbis weighed "
-     "draft deal Sat night.",
-     sc_parliament, "TODAY", "deadline today - extension possible", "6 DEC"),
-    ("ASIA - F1 - FORMULA1.COM/FIA - 6 DEC", RED,
-     "HADJAR ON POLE FOR ABU DHABI FINALE",
-     "Sat quali: Hadjar 1:23.956, first career pole, +0.117 over "
-     "champion Antonelli. 58-lap finale Sunday; Red Bull-McLaren "
-     "tied for P3.",
-     sc_f1, "TODAY", "lights out 13:00Z - 58 laps", "6 DEC"),
-    ("EUROPE - CHESS - FIDE/CHESS.COM - 6 DEC", INK,
-     "SINDAROV LEADS 5.5-3.5; G10 TODAY",
-     "Geneva: Sindarov needs 2 pts from 5 games for the crown; "
-     "Gukesh, White today, must win twice to level. G9 drawn in 41 "
-     "moves Fri.",
-     sc_chess, "TODAY", "Game 10 at 14:00Z - Gukesh White", "6 DEC"),
-    ("MARKETS - CRYPTO - REUTERS/FINNHUB - 6 DEC", RED,
-     "BITCOIN: SAT LOW $41,400, STILL SLIDING",
-     "Fri broke $50k first time since Aug 2024; Sat 13:05Z $41,399.77 "
-     "(-13.8%, Reuters). Latest $43,376 (18:37Z Sat). StanChart cut "
-     "target to $60k.",
-     sc_btc, "LIVE", "$43,376 at 18:37Z Sat", "6 DEC"),
-    ("ASIA - CHINA - XINHUA/AP - 4-5 DEC", BROWN,
-     "FUJIAN TUNNEL FIRE: 26 DEAD, PROBE OPENS",
-     "Fri 23:50 local: truck tyre fire in 2.4km Jikeng tunnel trapped "
-     "58 vehicles. 26 dead (all on coach), 10 hurt; out by 05:25. "
-     "Five detained.",
-     sc_tunnel, "RESULT", "Beijing supervises probe", "4-5 DEC"),
-]
-for i, (kick, kc, head, body, fn, st, stx, chip) in enumerate(mids):
-    r, c = divmod(i, 3)
-    card(12 + c * (mid_w + 8), mid_y + r * (mid_h + 6), mid_w, mid_h,
-         kick, kc, head, body, fn, 42, 15.5, 10.5, st, stx, chip)
-
-# ------------------------------------------------------------- bottom: map
-bot_y = mid_y + 2 * mid_h + 12
-bot_h = 1000 - bot_y
-map_x, map_w, map_h = 12, 400, 168
-panel(map_x, bot_y, map_w, map_h, fill=(236, 242, 248))
-d.text(((map_x + 12) * S, (bot_y + 7) * S), "WHERE IT HAPPENED - WORLD MAP",
-       font=F(COND_K, 14), fill=NAVY)
-d.text(((map_x + 12) * S, (bot_y + 26) * S),
-       "red = lead stories - every pin is a dated story on this page",
+# ------------------------------------------------------------ verdict rail
+# R2-2: SUNDAY DECIDES rail - the page thesis as a visual column.
+# R2-3: Gambia early-count bar chart (data as visual, scope labelled).
+panel(RX, RY, RW, RH, fill=(240, 244, 250))
+d.rectangle([RX * S, RY * S, (RX + RW) * S, (RY + 30) * S], fill=NAVY)
+d.text(((RX + 12) * S, (RY + 5) * S), "SUNDAY DECIDES", font=F(COND_K, 19),
+       fill=GOLD)
+d.text(((RX + RW - 12) * S, (RY + 8) * S), "5 VERDICTS", font=F(COND_K, 13),
+       fill=WHITE, anchor="ra")
+d.text(((RX + 12) * S, (RY + 32) * S),
+       "all times UTC - previews print times, never results",
        font=F(REG, 9.5), fill=GREY)
 
-
-def blob(lons_lats):
-    pts = []
-    for lon, lat in lons_lats:
-        px = map_x + 14 + (lon + 170) / 340 * (map_w - 28)
-        py = bot_y + 44 + (75 - lat) / 135 * (map_h - 58)
-        pts.append((px * S, py * S))
-    d.polygon(pts, fill=(186, 202, 222))
+ry = RY + 45
 
 
-blob([(-165, 65), (-140, 70), (-110, 68), (-85, 66), (-60, 52), (-65, 44),
-      (-75, 35), (-80, 26), (-97, 16), (-105, 20), (-117, 33), (-125, 48),
-      (-150, 60)])
-blob([(-77, 8), (-60, 8), (-50, 0), (-35, -8), (-40, -20), (-48, -28),
-      (-58, -39), (-70, -52), (-75, -45), (-70, -20), (-77, -5)])
-blob([(-9, 43), (-2, 49), (0, 52), (5, 53), (8, 57), (12, 56), (18, 56),
-      (21, 60), (24, 59), (28, 66), (32, 70), (45, 68), (60, 69), (80, 73),
-      (105, 77), (130, 72), (155, 70), (175, 66), (170, 62), (158, 56),
-      (145, 52), (140, 46), (132, 43), (127, 40), (122, 37), (121, 31),
-      (114, 23), (108, 16), (103, 8), (100, 6), (98, 14), (92, 21), (89, 22),
-      (84, 19), (80, 13), (77, 8), (72, 20), (66, 25), (61, 25), (57, 27),
-      (51, 28), (48, 30), (44, 29), (40, 31), (36, 36), (30, 36), (27, 37),
-      (23, 36), (19, 40), (12, 44), (7, 44), (3, 43), (-2, 37), (-9, 37)])
-blob([(-16, 16), (-17, 21), (-13, 28), (-6, 35), (3, 37), (10, 34), (20, 32),
-      (30, 31), (33, 27), (35, 24), (38, 20), (43, 12), (48, 11), (51, 12),
-      (48, 5), (41, -2), (40, -8), (37, -18), (33, -26), (28, -33), (20, -35),
-      (17, -32), (13, -26), (12, -18), (13, -10), (9, -4), (6, 4), (-4, 5),
-      (-8, 4), (-13, 8), (-16, 12)])
-blob([(113, -22), (122, -17), (132, -11), (142, -11), (146, -19), (150, -27),
-      (147, -38), (140, -38), (130, -32), (118, -35), (114, -28)])
-pins = [(61, 29, True), (-16.6, 13.4, True), (31, 50, True),
-        (56, 27, False), (35, 32, False), (54, 24, False), (6, 46, False),
-        (119, 27, False), (121, 18, False), (35, 34, False), (-17.0, 14.4, False)]
-for lon, lat, lead in pins:
-    px = map_x + 14 + (lon + 170) / 340 * (map_w - 28)
-    py = bot_y + 44 + (75 - lat) / 135 * (map_h - 58)
-    r = 5.0 if lead else 3.4
-    d.ellipse([(px - r) * S, (py - r) * S, (px + r) * S, (py + r) * S],
-              fill=RED if lead else NAVY2, outline=WHITE, width=1 * S)
+def verdict_head(time_txt, title, chip_txt):
+    global ry
+    tf = F(COND_K, 16)
+    chip_w = tw(time_txt, tf) + 16
+    d.rounded_rectangle([(RX + 10) * S, ry * S,
+                         (RX + 10 + chip_w) * S, (ry + 22) * S],
+                        radius=5 * S, fill=RED)
+    d.text(((RX + 18) * S, (ry + 3) * S), time_txt, font=tf, fill=WHITE)
+    cw = chip(RX + RW - 10, ry + 2, chip_txt)
+    title_f = fit(title, COND_K, 15.5, RW - 24 - chip_w - cw)
+    d.text(((RX + 16 + chip_w) * S, (ry + 3) * S), title, font=title_f,
+           fill=INK)
+    ry += 27
 
-# continent pills + date check under the map
-continents = [("Asia", 12), ("Europe", 4), ("Africa", 3),
-              ("Planetary & markets", 4), ("North America", 1)]
-assert sum(n for _, n in continents) == 24
-px, py = 12, bot_y + map_h + 7
-for name, n in continents:
-    label = f"{name} {n}"
-    f_p = F(COND_B, 11.5)
-    wlab = tw(label, f_p) + 16
-    if px + wlab > 412:
-        px = 12
-        py += 24
-    d.rounded_rectangle([px * S, py * S, (px + wlab) * S, (py + 20) * S],
-                        radius=10 * S, fill=NAVY)
-    d.text(((px + wlab / 2) * S, (py + 10) * S), label, font=f_p, fill=WHITE,
-           anchor="mm")
-    px += wlab + 5
 
-dc_y = py + 28
-d.rounded_rectangle([12 * S, dc_y * S, 412 * S, (dc_y + 52) * S],
-                    radius=7 * S, fill=(255, 243, 214), outline=GOLD, width=2 * S)
-d.text((20 * S, (dc_y + 4) * S), "DATE CHECK - SUNDAY 6 DECEMBER 2026 (UTC)",
+def verdict_body(text, status, status_text, lines=2):
+    global ry
+    ry = para(RX + 12, ry, text, REG, 11.5, RW - 24, BODY, lines,
+              leading=1.15)
+    status_bar(RX + 6, ry + 2, RW - 12, status, status_text)
+    ry += 22
+
+
+# 1) Gambia - early count chart.
+verdict_head("TONIGHT", "GAMBIA: BARROW LEADS", "6 DEC")
+gambia = [("Barrow NPP", 7023, 38.15, GREEN),
+          ("Darboe UDP", 4889, 26.56, BLUE),
+          ("Bensouda UNITE", 4512, 24.51, GOLD),
+          ("Gibba ind.", 1531, 8.32, GREY)]
+assert sum(v for _, v, _, _ in gambia) == 17955  # of 18,409 counted
+for name, votes, pct, col in gambia:
+    d.text(((RX + 12) * S, ry * S), name, font=F(COND_B, 10.5), fill=INK)
+    bw = 118 * pct / 40.0
+    d.rectangle([(RX + 104) * S, (ry + 2) * S, (RX + 104 + bw) * S,
+                 (ry + 11) * S], fill=col)
+    d.text(((RX + RW - 12) * S, ry * S), f"{votes:,} {pct:.1f}%",
+           font=F(COND_K, 10.5), fill=INK, anchor="ra")
+    ry += 16
+ry = para(RX + 12, ry + 1,
+          "7.54% rep. 00:37Z, 18,409 counted (Standard). Banjul "
+          "IEC 38.58%; Nov poll 37.9 / 24.2.",
+          REG, 11.5, RW - 24, BODY, 2, leading=1.15)
+status_bar(RX + 6, ry + 2, RW - 12, "LIVE",
+           "early count only - IEC declares tonight")
+ry += 24
+d.line([(RX + 10) * S, ry * S, (RX + RW - 10) * S, ry * S], fill=EDGE,
+       width=1 * S)
+ry += 5
+
+# 2) Eisenkot deadline.
+verdict_head("TONIGHT", "EISENKOT DEADLINE", "6 DEC")
+verdict_body("Mandate ends midnight; Israeli media expect him to tell "
+             "Herzog tonight. Bloc 48 v Netanyahu 53; 61 needed.",
+             "TODAY", "expected tonight - no announcement yet")
+d.line([(RX + 10) * S, ry * S, (RX + RW - 10) * S, ry * S], fill=EDGE,
+       width=1 * S)
+ry += 5
+
+# 3) F1 finale.
+verdict_head("13:00Z", "F1 ABU DHABI FINALE", "6 DEC")
+verdict_body("Hadjar pole 1:23.956; Antonelli P2, Russell P3, "
+             "Verstappen P4. 58 laps; Red Bull-McLaren tied for P3.",
+             "TODAY", "lights out 13:00Z - 58 laps")
+d.line([(RX + 10) * S, ry * S, (RX + RW - 10) * S, ry * S], fill=EDGE,
+       width=1 * S)
+ry += 5
+
+# 4) Chess Game 10.
+verdict_head("14:00Z", "CHESS G10: 5.5-3.5", "6 DEC")
+verdict_body("Gukesh (White) needs two wins to level; Sindarov needs "
+             "2 pts from 5. Game 9 drawn in 41 moves Friday.",
+             "TODAY", "Game 10 at 14:00Z - Gukesh White")
+d.line([(RX + 10) * S, ry * S, (RX + RW - 10) * S, ry * S], fill=EDGE,
+       width=1 * S)
+ry += 5
+
+# 5) Beach soccer final (kicks off after this edition's deadline).
+verdict_head("18:30Z", "BEACH SOCCER FINAL", "6 DEC")
+verdict_body("Senegal 4-1 Angola; Morocco 5-4 Mozambique aet. "
+             "Final tonight in Saly.",
+             "TODAY", "18:30Z - both hold 2027 WC places")
+assert ry <= RY + RH - 4, f"rail overflow {ry} > {RY + RH}"
+
+
+# ---------------------------------------------------------- secondary cards
+# R2-1/R2-5/R2-6: three secondary cards, 20pt headlines, WHY lines,
+# big-number visuals instead of clip-art scenes.
+def secondary(x, kicker, kcolor, headline, why, bignum, num_label, body,
+              detail, status, status_text, chip_txt):
+    w = (HW - 16) / 3
+    panel(x, SY, w, SH)
+    chip(x + w - 8, SY + 8, chip_txt)
+    kf = fit(kicker, COND_B, 10.5, w - 70)
+    d.text(((x + 10) * S, (SY + 9) * S), kicker, font=kf, fill=kcolor)
+    ty = SY + 24
+    hf = F(COND_K, 20)
+    hl = wrap(headline, hf, w - 20)
+    assert len(hl) <= 2, f"secondary headline too long: {headline}"
+    for ln in hl:
+        d.text(((x + 10) * S, ty * S), ln, font=hf, fill=INK)
+        ty += 20
+    ty = para(x + 10, ty + 1, why, SERIF, 11.5, w - 20, (74, 54, 20), 1,
+              leading=1.1)
+    # Big-number visual band.
+    by = ty + 4
+    d.rectangle([(x + 8) * S, by * S, (x + w - 8) * S, (by + 28) * S],
+                fill=(40, 52, 74))
+    nf = fit(bignum, COND_K, 22, w - 90)
+    d.text(((x + 14) * S, (by + 3) * S), bignum, font=nf, fill=WHITE)
+    nw = tw(bignum, nf)
+    lf = fit(num_label, COND_B, 10, w - 28 - nw, floor=7.5)
+    d.text(((x + 20 + nw) * S, (by + 8) * S), num_label, font=lf,
+           fill=(255, 196, 160))
+    by2 = para(x + 10, by + 31, body, REG, 11.5, w - 20, BODY, 3,
+               leading=1.1)
+    by2 = para(x + 10, by2 + 2, detail, COND_B, 10.5, w - 20, NAVY2, 1,
+               leading=1.0)
+    assert by2 <= SY + SH - 24, f"secondary overflow: {headline}"
+    status_bar(x + 6, SY + SH - 23, w - 12, status, status_text)
+
+
+sec_w = (HW - 16) / 3
+secondary(HX, "ASIA - PAKISTAN - AP/CNN", RED,
+          "REKO DIQ: 8 HOSTAGES KILLED",
+          "Why: a giant mine is shut.",
+          "8 + 1", "hostages + soldier dead",
+          "3 foreign + 5 Pakistani hostages, 1 soldier dead; 7 "
+          "attackers killed.",
+          "1,000+ out; BLF claimed it.",
+          "RESULT", "Barrick halted; India accused, no reply", "5 DEC")
+secondary(HX + sec_w + 8, "EUROPE - UK ESTIMATE - AP", NAVY2,
+          "MI6: 600,000+ RUSSIAN DEAD",
+          "Why: +100k vs September.",
+          "600k+", "dead of 1.6M casualties",
+          "Doha Sat: 50,000 a month dead or wounded, incl. coerced "
+          "foreign recruits.",
+          "Sept estimate ~100k lower.",
+          "RESULT", "speech 5 Dec - reported Sunday", "5 DEC")
+secondary(HX + 2 * (sec_w + 8), "ASIA - CHINA - XINHUA/AP", BROWN,
+          "FUJIAN TUNNEL FIRE: 26 DEAD",
+          "Why: a nationwide sweep.",
+          "26", "dead - 10 hurt",
+          "Driver fled with his cab; burning trailer blocked a "
+          "coach of ~40. 5 detained.",
+          "58 vehicles trapped; out 05:25.",
+          "RESULT", "probe supervised by Beijing", "4-5 DEC")
+
+# ------------------------------------------------------------- market strip
+# R2-9: Sunday-live market strip (BTC re-pulled at build time).
+MY, MH = 628, 40
+panel(12, MY, 1000, MH, fill=(248, 240, 226))
+d.text((24 * S, (MY + 6) * S), "SUNDAY MARKETS", font=F(COND_K, 15), fill=NAVY)
+d.text((24 * S, (MY + 25) * S), "BTC + oil, timed",
+       font=F(REG, 9.5), fill=GREY)
+chip(1002, MY + 8, "6 DEC")
+markets = [
+    (f"BTC {SLOT_BTC_SUN}", "01:31Z Sun (Finnhub)"),
+    (f"Sun low {SLOT_BTC_SUN_LOW}", "-0.95% on the day"),
+    (f"Sat low {SLOT_BTC_SAT_LOW}", "13:05Z Sat (Reuters)"),
+    ("Target cut $60k", "StanChart, from $100k (Reuters)"),
+    ("Brent $91.63", "Fri close -1.41%"),
+]
+mx = 190
+for big, small in markets:
+    bf = fit(big, COND_K, 16, 150)
+    d.text((mx * S, (MY + 6) * S), big, font=bf, fill=RED)
+    sf = fit(small, REG, 9.5, 150, floor=7.5)
+    d.text((mx * S, (MY + 26) * S), small, font=sf, fill=BODY)
+    mx += 158
+assert mx <= 1012, f"market strip overflow {mx}"
+
+
+# ------------------------------------------------------------------- briefs
+# R2-4: brief set cut 15 -> 8 (6 cards here + BTC & StanChart in the
+# market strip). Every brief answers: what happened + when + source.
+briefs = [
+    ("ASIA - S. CHINA SEA - PCG/REUTERS", TEAL,
+     "STANDOFF ENTERS DAY 10 SUNDAY",
+     "Why: a research ship ringed by cutters.",
+     "Sat: CCG-4304 water-cannoned a Philippine vessel twice, 11 "
+     "bow crossings (closest 110m). Tan Suo Er Hao: day 10.",
+     "LIVE", "day 10 Sunday - PCG statement", "5-6 DEC"),
+    ("ASIA - GULF - REUTERS/CENTCOM", ORANGE,
+     "HORMUZ: MINE CLAIM UNVERIFIED",
+     "Why: a fifth of world oil passes here.",
+     "IRGC: 3 tankers mined - unverified (Reuters). CENTCOM: lanes "
+     "mine-free, 4,000+ escorted. Exports ~9M bpd (Kpler).",
+     "RESULT", "claim vs CENTCOM denial", "4 DEC"),
+    ("ASIA - GULF - CENTCOM/CNN", NAVY2,
+     "F-16 DOWN FRIDAY; PILOT RESCUED",
+     "Why: both sides dispute how it fell.",
+     "Pilot ejected off Oman Dec 4, drone-boat rescue, good "
+     "condition (CENTCOM). Cause probed; Iran claims US missile.",
+     "RESULT", "cause disputed - both sides printed", "4-5 DEC"),
+    ("EUROPE - UKRAINE POWER - ENERGY MIN.", RED,
+     "SIX REGIONS LOSE POWER",
+     "Why: outages widen the strike's reach.",
+     "13 regions affected Saturday; six lost power (Energy "
+     "Ministry). Moscow confirmed a 'massive strike'.",
+     "RESULT", "13 regions affected Saturday", "5 DEC"),
+    ("ASIA - LEBANON - REUTERS", PURPLE,
+     "HEZBOLLAH VOWS POLITICAL PUSH",
+     "Why: arms giving way to street pressure.",
+     "Qassem vowed a political offensive and called protests "
+     "Saturday (Reuters). No Sunday follow-up by this edition.",
+     "RESULT", "Saturday statement - Sunday quiet", "5 DEC"),
+    ("PLANET - CLIMATE - WMO", TEAL,
+     "EL NINO STRONGEST SINCE 1950",
+     "Why: it shapes harvests into 2027.",
+     "WMO 3 Dec: strongest since 1950, near-100% odds to last to "
+     "Mar 2027. Background - not Sunday news.",
+     "RESULT", "background - 3 Dec WMO release", "3 DEC BG"),
+]
+assert len(briefs) == 6
+BY0 = 676
+bw_ = (1000 - 16) / 3
+bh_ = 138
+for i, (kick, kc, head, why, body, st, stx, chip_txt) in enumerate(briefs):
+    r, c = divmod(i, 3)
+    x = 12 + c * (bw_ + 8)
+    y = BY0 + r * (bh_ + 8)
+    panel(x, y, bw_, bh_)
+    chip(x + bw_ - 8, y + 8, chip_txt)
+    kf = fit(kick, COND_B, 10, bw_ - 74)
+    d.text(((x + 10) * S, (y + 9) * S), kick, font=kf, fill=kc)
+    ty = y + 28
+    hf = F(COND_K, 15)
+    hl = wrap(head, hf, bw_ - 20)
+    assert len(hl) <= 2, f"brief headline too long: {head}"
+    for ln in hl:
+        d.text(((x + 10) * S, ty * S), ln, font=hf, fill=INK)
+        ty += 15.5
+    ty = para(x + 10, ty + 1, why, SERIF, 11.5, bw_ - 20, (74, 54, 20), 1,
+              leading=1.1)
+    ty = para(x + 10, ty + 2, body, REG, 11.5, bw_ - 20, BODY, 3,
+              leading=1.12)
+    assert ty <= y + bh_ - 24, f"brief overflow: {head}"
+    status_bar(x + 6, y + bh_ - 23, bw_ - 12, st, stx)
+
+# Story-count audit: hero 1 + verdicts 5 + secondary 3 + briefs 6 +
+# market-strip stories 2 (BTC price, StanChart target) = 17.
+assert 1 + 5 + 3 + len(briefs) + 2 == 17
+
+# ------------------------------------------------- date check + week ahead
+DY = BY0 + 2 * bh_ + 10
+d.rounded_rectangle([12 * S, DY * S, 560 * S, (DY + 38) * S],
+                    radius=7 * S, fill=(255, 243, 214), outline=GOLD,
+                    width=2 * S)
+d.text((20 * S, (DY + 4) * S), "DATE CHECK - SUNDAY 6 DECEMBER 2026 (UTC)",
        font=F(COND_K, 11.5), fill=(140, 100, 10))
 for i, ln in enumerate([
-        "6 DEC = reported today - 5/4/3 DEC = labelled background.",
-        "Previews marked TODAY with UTC times - no results faked.",
-        "Disputed tolls printed two-sided, sources named."]):
-    d.text((20 * S, (dc_y + 17 + i * 10) * S), ln, font=F(REG, 9.2),
+        "Chips show event dates; SUN UPDATE = Sunday reporting on Saturday events.",
+        "Previews print UTC times, never results. Disputed tolls printed two-sided."]):
+    d.text((20 * S, (DY + 16 + i * 10) * S), ln, font=F(REG, 9.5),
            fill=(90, 74, 30))
-assert dc_y + 52 <= 1000, f"date-check overflow {dc_y + 52}"
-
-# ------------------------------------------------------------- wire rail
-rail_x = 424
-rail_w = 1024 - rail_x - 12
-panel(rail_x, bot_y, rail_w, bot_h)
-d.text(((rail_x + 12) * S, (bot_y + 7) * S),
-       "ALSO ON SUNDAY'S WIRE - 15 MORE DATED BRIEFS",
-       font=F(COND_K, 15), fill=NAVY)
-d.text(((rail_x + 12) * S, (bot_y + 27) * S),
-       "each brief: what happened + its date - BG = background, not today",
-       font=F(REG, 9.5), fill=GREY)
-rail = [
-    ("S. CHINA SEA", "5 DEC", "CCG water-cannoned PH ship twice Sat; standoff day 10 Sun."),
-    ("HEZBOLLAH", "5 DEC", "Qassem vows political offensive, calls protests (Reuters)."),
-    ("BEACH SOCCER", "6 DEC", "Senegal v Morocco, Africa Cup final today in Saly (CAF)."),
-    ("EL NINO", "3 DEC BG", "WMO: strongest since 1950, near-100% to Mar 2027."),
-    ("GAMBIA POLL", "NOV BG", "Nov survey: Barrow 37.9%, Darboe 24.2% (CPRSS)."),
-    ("ISRAEL MATH", "5 DEC", "Eisenkot 48 - Netanyahu 53 - Arab lists 19."),
-    ("F1 GRID", "5 DEC", "Russell P3, Verstappen P4, Piastri P5, Norris P7."),
-    ("CHESS G9", "4 DEC BG", "Drawn in 41 moves Fri; Sindarov blundered move 32."),
-    ("BTC TARGET", "5 DEC", "StanChart cuts year-end target $100k to $60k."),
-    ("KYIV POWER", "5 DEC", "6 regions out; Moscow confirms 'massive strike'."),
-    ("FUJIAN", "5 DEC", "5 detained incl. both drivers; Beijing supervises."),
-    ("BRENT", "3 DEC BG", "$95.33 Thu close amid Hormuz risk."),
-    ("WEEK AHEAD", "9 DEC", "Fed decides Wed; 91.3% price +25bp (CME FedWatch)."),
-    ("WEEK AHEAD", "DAYS", "Senate to vote Saudi civil-nuclear deal 'within days'."),
-    ("WEEK AHEAD", "MON", "USD/JPY 160.67 - intervention watch into Monday."),
-]
-assert len(rail) == 15
-rows = 8
-col_w_r = (rail_w - 24 - 10) / 2
-ry = bot_y + 44
-row_h = (bot_h - 52) / rows
-for i, (head, tag, rest) in enumerate(rail):
-    col, row = divmod(i, rows)
-    x0 = rail_x + 12 + col * (col_w_r + 10)
-    y0 = ry + row * row_h
-    hf = F(BOLD, 10.5)
-    d.text((x0 * S, y0 * S), "•", font=hf, fill=RED)
-    d.text(((x0 + 10) * S, y0 * S), head, font=hf, fill=INK)
-    tf = F(COND_K, 9.5)
-    twd = tw(tag, tf) + 10
-    d.rounded_rectangle([(x0 + col_w_r - twd) * S, y0 * S,
-                         (x0 + col_w_r) * S, (y0 + 14) * S],
-                        radius=4 * S, fill=GREY if ("BG" in tag or head == "WEEK AHEAD") else NAVY)
-    d.text(((x0 + col_w_r - twd / 2) * S, (y0 + 7) * S), tag, font=tf,
-           fill=WHITE if ("BG" in tag or head == "WEEK AHEAD") else GOLD, anchor="mm")
-    bf = fit(rest, REG, 10, col_w_r - 10, floor=8.5)
-    assert tw(rest, bf) <= col_w_r - 8, f"rail overflow: {head} {rest}"
-    d.text(((x0 + 10) * S, (y0 + 14) * S), rest, font=bf, fill=BODY)
-# legend in the spare cell
-lx = rail_x + 12 + (col_w_r + 10)
-ly = ry + 7 * row_h
-d.text((lx * S, ly * S), "HOW TO READ:", font=F(BOLD, 10.5), fill=NAVY)
-d.text(((lx + 10) * S, (ly + 14) * S), "tag = story date - grey = background / week ahead",
-       font=F(REG, 10), fill=BODY)
-
-assert 3 + len(mids) + len(rail) == 24
+d.rounded_rectangle([568 * S, DY * S, 1012 * S, (DY + 38) * S],
+                    radius=7 * S, fill=NAVY)
+d.text((576 * S, (DY + 4) * S), "WEEK AHEAD (NOT COUNTED ABOVE)",
+       font=F(COND_K, 11.5), fill=GOLD)
+for i, ln in enumerate([
+        "Fed decides Wed - 91.3% price +25bp (CME FedWatch).",
+        "Senate Saudi civil-nuclear vote 'within days'; USD/JPY 160.67 watch."]):
+    d.text((576 * S, (DY + 16 + i * 10) * S), ln, font=F(REG, 9.5),
+           fill=(216, 230, 250))
+assert DY + 38 <= 1000, f"bottom strip overflow {DY + 38}"
 
 # -------------------------------------------------------------------- footer
 d.rectangle([0, 1002 * S, W, H], fill=NAVY)
 d.text((18 * S, 1007 * S),
-       "SOURCES: REUTERS - AP - AL JAZEERA - IEC - F1/FIA - FIDE - CENTCOM - FINNHUB",
+       "SOURCES: REUTERS - AP - CNN - IEC/THE STANDARD - CENTCOM - CAF - FIDE - FINNHUB",
        font=F(COND_B, 11), fill=(210, 224, 245))
 d.text((W - 18 * S, 1007 * S), "6 DEC 2026", font=F(COND_K, 13), fill=GOLD,
        anchor="ra")
