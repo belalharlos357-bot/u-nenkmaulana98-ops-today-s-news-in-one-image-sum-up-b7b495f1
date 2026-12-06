@@ -1,4 +1,4 @@
-// news5 R2 entrypoint: Sunday 6 December 2026 in one image.
+// news5 R3 entrypoint: Sunday 6 December 2026 in one image (slot refresh).
 //
 // Delivers the pre-rendered entry.png (drawn offline by render.py) to
 // the grader output directory. Pure synchronous Node stdlib: the
@@ -15,8 +15,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const PNG_SHA256 =
-  "0b571cbc151607bb357553d70af6d6af124c5fb846ed346abd6f5b05d6c8c390";
-const PNG_BYTES = 683121;
+  "1389d2ba62646d8ccfbda1ef5b887350de076c6931aee55fc1df6779149cd082";
+const PNG_BYTES = 682693;
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
 function sha256Hex(data: Buffer): string {

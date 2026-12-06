@@ -1,18 +1,16 @@
 #!/usr/bin/env python3
-"""news5 R2: Sunday 6 December 2026 in one image.
+"""news5 R3: Sunday 6 December 2026 in one image (slot refresh).
 
 Competition u-nenkmaulana98-ops-today-s-news-in-one-image-sum-up-b7b495f1.
-R2 is a structural rebuild of the R1 page (which ranked 2009/2446):
-one hero headline (Ukraine Sunday toll update), a right-hand SUNDAY
-DECIDES verdict rail with a Gambia early-count bar chart, three
-secondary cards with big-number visuals, an 8-item brief set (6 brief
-cards + a Sunday market strip), a labelled locator map inside the hero,
-and a serif nameplate with an edition line. Every story carries a date
-chip, a named source and a RESULT / TODAY / LIVE status; previews print
-UTC times, never results; disputed tolls are printed two-sided.
+R3 keeps the R2 layout frozen (hero headline, SUNDAY DECIDES rail,
+Gambia count bars, 3 secondary cards, 8-item brief set, market strip,
+locator map, edition furniture) and refreshes only slot data plus the
+edition time. Every story carries a date chip, a named source and a
+RESULT / TODAY / LIVE status; previews print UTC times, never results;
+disputed tolls are printed two-sided.
 
-Data slots were re-verified at build time 2026-12-06 01:41-01:50Z
-(see REPORT-r2.md for sources per slot). Drawn at 2x, downscaled to
+Slots were re-verified dual-source on 2026-12-06 05:30-05:35Z
+(see REPORT-r3.md for sources per slot). Drawn at 2x, downscaled to
 1024x1024, saved as a true PNG.
 """
 import math
@@ -26,13 +24,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "assets")
 
 # ------------------------------------------------------------- data slots
-# Values after the build-time recheck (2026-12-06 01:41-01:50Z).
-SLOT_EDITION = "01:50Z"
+# Values after the afternoon recheck (2026-12-06 05:30-05:35Z).
+SLOT_EDITION = "05:35Z"
 SLOT_UKRAINE_TOLL = 12  # Reuters Sat: >=12 killed overnight + Saturday
-SLOT_GAMBIA_REPORTING = "7.54% reporting - 00:37Z"
-SLOT_BTC_SUN = "$43,576"        # Finnhub Binance BTC/USDT 01:31:50Z
-SLOT_BTC_SUN_LOW = "$40,833"    # Finnhub Sunday low
-SLOT_BTC_SAT_LOW = "$41,400"    # Reuters Sat 13:05Z $41,399.77
+SLOT_GAMBIA_REPORTING = "18.87% reporting - 03:00Z"
+SLOT_BTC_SUN = "$44,023"        # Finnhub Binance BTC/USDT 05:28:51Z
+SLOT_BTC_SAT_LOW = "$40,833"    # Binance Sat 13:09Z low (Cryptonews)
+SLOT_BTC_SAT_REUTERS = "$41,400"  # Reuters Sat 13:05Z $41,399.77
 
 SERIF_K = "NotoSerifDisplay-Black.ttf"
 SERIF_B = "NotoSerifDisplay-Bold.ttf"
@@ -141,7 +139,6 @@ def para(x, y, text, name, size, max_w, fill, max_lines, leading=1.24):
 
 
 # ---------------------------------------------------------------- masthead
-# R2-8: serif nameplate + edition furniture; honesty framed as freshness.
 d.rectangle([0, 0, W, 94 * S], fill=NAVY)
 d.text((18 * S, 8 * S), "The World in One Day", font=F(SERIF_K, 40),
        fill=WHITE)
@@ -154,13 +151,13 @@ d.text((W - 18 * S, 10 * S), "17 DATED STORIES", font=F(COND_K, 21),
        fill=(216, 230, 250), anchor="ra")
 d.text((W - 18 * S, 36 * S), "FIVE VERDICTS LAND TODAY",
        font=F(COND_B, 14), fill=(216, 230, 250), anchor="ra")
-d.text((W - 18 * S, 56 * S), "8 updated Sunday - background labelled",
+d.text((W - 18 * S, 56 * S), "9 updated Sunday - background labelled",
        font=F(REG, 11.5), fill=(166, 186, 216), anchor="ra")
 d.text((W - 18 * S, 74 * S), "locator map + date check inside",
        font=F(REG, 11.5), fill=(166, 186, 216), anchor="ra")
 d.line([0, 94 * S, W, 94 * S], fill=GOLD, width=3 * S)
 
-# Layout anchors (R2-1 hero 660x300, R2-2 rail 330 wide).
+# Layout anchors (frozen from R2: hero 660x300, rail 330 wide).
 HX, HY, HW, HH = 12, 102, 664, 322          # hero
 RX, RW = 684, 328                            # verdict rail
 RY, RH = 102, 518                            # rail spans hero+secondary
@@ -168,8 +165,6 @@ SY, SH = 432, 188                            # secondary row
 
 
 # ------------------------------------------------------------------- hero
-# R2-1: single hero headline - Ukraine Sunday toll update.
-# R2-7: locator map embedded in the hero (labelled pins), world map deleted.
 panel(HX, HY, HW, HH)
 chip(HX + HW - 10, HY + 10, "SUN UPDATE", fill=RED, fg=WHITE)
 d.text(((HX + 14) * S, (HY + 10) * S),
@@ -183,7 +178,6 @@ ty = HY + 30
 for ln in hl:
     d.text(((HX + 14) * S, ty * S), ln, font=hf, fill=INK)
     ty += 38
-# R2-5: WHY IT MATTERS deck (serif, sourced stakes only).
 ty = para(HX + 14, ty + 1,
           "WHY IT MATTERS: the Kaniv dam carries the town's only road "
           "across the Dnipro - and Ukraine says it has no interceptors "
@@ -193,12 +187,10 @@ ty = para(HX + 14, ty + 1,
 # Hero visual row: dam cross-section (left) + locator map (right).
 VY = ty + 6
 VH = 104
-# Dam panel.
 DX, DW = HX + 14, 404
 d.rectangle([DX * S, VY * S, (DX + DW) * S, (VY + VH) * S], fill=(40, 52, 74))
 d.text(((DX + 10) * S, (VY + 5) * S), "KANIV DAM - DNIPRO RIVER CROSS-SECTION",
        font=F(COND_B, 10.5), fill=WHITE)
-# Reservoir + dam body + road deck.
 d.rectangle([(DX + 8) * S, (VY + 30) * S, (DX + 150) * S, (VY + 62) * S],
             fill=(86, 150, 204))
 d.polygon([((DX + 150) * S, (VY + 26) * S), ((DX + 196) * S, (VY + 26) * S),
@@ -220,7 +212,6 @@ d.text(((DX + 232) * S, (VY + 66) * S), "road over dam: CLOSED",
        font=F(COND_B, 10.5), fill=(255, 196, 160))
 d.text(((DX + 232) * S, (VY + 80) * S), "only Dnipro crossing for Kaniv",
        font=F(REG, 9.5), fill=(216, 230, 250))
-# Drone-wave glyphs + impact marker.
 for i, (ox, oy) in enumerate([(262, 30), (292, 22), (322, 32), (350, 24)]):
     cxp, cyp = DX + ox, VY + oy
     d.ellipse([(cxp - 4) * S, (cyp - 4) * S, (cxp + 4) * S, (cyp + 4) * S],
@@ -239,7 +230,6 @@ d.rectangle([LX * S, VY * S, (LX + LW) * S, (VY + VH) * S],
             fill=(236, 242, 248), outline=EDGE, width=1 * S)
 d.text(((LX + 8) * S, (VY + 4) * S), "WHERE: UKRAINE", font=F(COND_K, 10),
        fill=NAVY)
-# Stylised Ukraine border polygon inside the locator box.
 ux0, uy0 = LX + 14, VY + 22
 uw, uh = LW - 28, VH - 34
 border = [(0.02, 0.30), (0.10, 0.12), (0.24, 0.06), (0.40, 0.10),
@@ -249,7 +239,6 @@ border = [(0.02, 0.30), (0.10, 0.12), (0.24, 0.06), (0.40, 0.10),
           (0.04, 0.58)]
 d.polygon([((ux0 + fx * uw) * S, (uy0 + fy * uh) * S) for fx, fy in border],
           fill=(198, 214, 234), outline=NAVY2, width=1 * S)
-# Dnipro river line.
 river = [(0.52, 0.08), (0.50, 0.26), (0.56, 0.44), (0.60, 0.62), (0.62, 0.84)]
 d.line([((ux0 + fx * uw) * S, (uy0 + fy * uh) * S) for fx, fy in river],
        fill=(28, 108, 178), width=2 * S)
@@ -290,10 +279,9 @@ for label, n, col in segments:
                font=lf, fill=WHITE, anchor="mm")
     cx += seg_w
 body_y = para(HX + 14, bar_y + bar_h + 5,
-              "Kyiv police: 2 dead, 17 hurt in the capital. Prime "
-              "Minister Koretskyi: the Kaniv plant was a primary target. "
-              "AP's overnight window counts 10; Reuters' full-Saturday "
-              "count is 12 - both printed, neither hidden.",
+              "PM Koretskyi: Kaniv was a primary target. Kyiv: 2 dead, "
+              "17 hurt. Sat evening: 22 hurt in Zaporizhzhia. AP 10 "
+              "overnight; Reuters 12 full-Saturday.",
               REG, 12, HW - 28, BODY, 2)
 assert body_y <= HY + HH - 24, f"hero overflow {body_y}"
 status_bar(HX + 6, HY + HH - 23, HW - 12, "RESULT",
@@ -301,8 +289,6 @@ status_bar(HX + 6, HY + HH - 23, HW - 12, "RESULT",
 
 
 # ------------------------------------------------------------ verdict rail
-# R2-2: SUNDAY DECIDES rail - the page thesis as a visual column.
-# R2-3: Gambia early-count bar chart (data as visual, scope labelled).
 panel(RX, RY, RW, RH, fill=(240, 244, 250))
 d.rectangle([RX * S, RY * S, (RX + RW) * S, (RY + 30) * S], fill=NAVY)
 d.text(((RX + 12) * S, (RY + 5) * S), "SUNDAY DECIDES", font=F(COND_K, 19),
@@ -339,51 +325,51 @@ def verdict_body(text, status, status_text, lines=2):
     ry += 22
 
 
-# 1) Gambia - early count chart.
+# 1) Gambia - partial count chart (18.87% reporting, 03:00Z).
 verdict_head("TONIGHT", "GAMBIA: BARROW LEADS", "6 DEC")
-gambia = [("Barrow NPP", 7023, 38.15, GREEN),
-          ("Darboe UDP", 4889, 26.56, BLUE),
-          ("Bensouda UNITE", 4512, 24.51, GOLD),
-          ("Gibba ind.", 1531, 8.32, GREY)]
-assert sum(v for _, v, _, _ in gambia) == 17955  # of 18,409 counted
+gambia = [("Barrow NPP", 35252, 49.04, GREEN),
+          ("Darboe UDP", 21431, 29.81, BLUE),
+          ("Bensouda UNITE", 10824, 15.06, GOLD),
+          ("Gibba ind.", 2455, 3.41, GREY)]
+assert sum(v for _, v, _, _ in gambia) == 69962  # of 71,889 counted
 for name, votes, pct, col in gambia:
     d.text(((RX + 12) * S, ry * S), name, font=F(COND_B, 10.5), fill=INK)
-    bw = 118 * pct / 40.0
+    bw = 118 * pct / 52.0
     d.rectangle([(RX + 104) * S, (ry + 2) * S, (RX + 104 + bw) * S,
                  (ry + 11) * S], fill=col)
     d.text(((RX + RW - 12) * S, ry * S), f"{votes:,} {pct:.1f}%",
            font=F(COND_K, 10.5), fill=INK, anchor="ra")
     ry += 16
 ry = para(RX + 12, ry + 1,
-          "7.54% rep. 00:37Z, 18,409 counted (Standard). Banjul "
-          "IEC 38.58%; Nov poll 37.9 / 24.2.",
+          "18.87% rep. 03:00Z, 71,889 counted (Alkamba). Banjul "
+          "IEC: Barrow 38.6%. IEC declares tonight.",
           REG, 11.5, RW - 24, BODY, 2, leading=1.15)
 status_bar(RX + 6, ry + 2, RW - 12, "LIVE",
-           "early count only - IEC declares tonight")
+           "partial count - IEC declares tonight")
 ry += 24
 d.line([(RX + 10) * S, ry * S, (RX + RW - 10) * S, ry * S], fill=EDGE,
        width=1 * S)
 ry += 5
 
-# 2) Eisenkot deadline.
+# 2) Eisenkot deadline (six B'Yachad MKs merged into Yashar Sat night).
 verdict_head("TONIGHT", "EISENKOT DEADLINE", "6 DEC")
-verdict_body("Mandate ends midnight; Israeli media expect him to tell "
-             "Herzog tonight. Bloc 48 v Netanyahu 53; 61 needed.",
-             "TODAY", "expected tonight - no announcement yet")
+verdict_body("Six B'Yachad MKs joined Yashar Sat: 27 seats, level "
+             "with Likud. Mandate ends midnight tonight.",
+             "TODAY", "expected to tell Herzog tonight")
 d.line([(RX + 10) * S, ry * S, (RX + RW - 10) * S, ry * S], fill=EDGE,
        width=1 * S)
 ry += 5
 
-# 3) F1 finale.
+# 3) F1 finale (grid unchanged: Haas fined, no grid penalties).
 verdict_head("13:00Z", "F1 ABU DHABI FINALE", "6 DEC")
 verdict_body("Hadjar pole 1:23.956; Antonelli P2, Russell P3, "
              "Verstappen P4. 58 laps; Red Bull-McLaren tied for P3.",
-             "TODAY", "lights out 13:00Z - 58 laps")
+             "TODAY", "lights out 13:00Z - grid unchanged")
 d.line([(RX + 10) * S, ry * S, (RX + RW - 10) * S, ry * S], fill=EDGE,
        width=1 * S)
 ry += 5
 
-# 4) Chess Game 10.
+# 4) Chess Game 10 (pre-game; no moves played yet at this edition).
 verdict_head("14:00Z", "CHESS G10: 5.5-3.5", "6 DEC")
 verdict_body("Gukesh (White) needs two wins to level; Sindarov needs "
              "2 pts from 5. Game 9 drawn in 41 moves Friday.",
@@ -401,8 +387,6 @@ assert ry <= RY + RH - 4, f"rail overflow {ry} > {RY + RH}"
 
 
 # ---------------------------------------------------------- secondary cards
-# R2-1/R2-5/R2-6: three secondary cards, 20pt headlines, WHY lines,
-# big-number visuals instead of clip-art scenes.
 def secondary(x, kicker, kcolor, headline, why, bignum, num_label, body,
               detail, status, status_text, chip_txt):
     w = (HW - 16) / 3
@@ -419,7 +403,6 @@ def secondary(x, kicker, kcolor, headline, why, bignum, num_label, body,
         ty += 20
     ty = para(x + 10, ty + 1, why, SERIF, 11.5, w - 20, (74, 54, 20), 1,
               leading=1.1)
-    # Big-number visual band.
     by = ty + 4
     d.rectangle([(x + 8) * S, by * S, (x + w - 8) * S, (by + 28) * S],
                 fill=(40, 52, 74))
@@ -444,8 +427,8 @@ secondary(HX, "ASIA - PAKISTAN - AP/CNN", RED,
           "8 + 1", "hostages + soldier dead",
           "3 foreign + 5 Pakistani hostages, 1 soldier dead; 7 "
           "attackers killed.",
-          "1,000+ out; BLF claimed it.",
-          "RESULT", "Barrick halted; India accused, no reply", "5 DEC")
+          "BLF claimed; Sharif blames India.",
+          "RESULT", "Barrick halted - India rejects claim", "5 DEC")
 secondary(HX + sec_w + 8, "EUROPE - UK ESTIMATE - AP", NAVY2,
           "MI6: 600,000+ RUSSIAN DEAD",
           "Why: +100k vs September.",
@@ -464,7 +447,6 @@ secondary(HX + 2 * (sec_w + 8), "ASIA - CHINA - XINHUA/AP", BROWN,
           "RESULT", "probe supervised by Beijing", "4-5 DEC")
 
 # ------------------------------------------------------------- market strip
-# R2-9: Sunday-live market strip (BTC re-pulled at build time).
 MY, MH = 628, 40
 panel(12, MY, 1000, MH, fill=(248, 240, 226))
 d.text((24 * S, (MY + 6) * S), "SUNDAY MARKETS", font=F(COND_K, 15), fill=NAVY)
@@ -472,10 +454,10 @@ d.text((24 * S, (MY + 25) * S), "BTC + oil, timed",
        font=F(REG, 9.5), fill=GREY)
 chip(1002, MY + 8, "6 DEC")
 markets = [
-    (f"BTC {SLOT_BTC_SUN}", "01:31Z Sun (Finnhub)"),
-    (f"Sun low {SLOT_BTC_SUN_LOW}", "-0.95% on the day"),
-    (f"Sat low {SLOT_BTC_SAT_LOW}", "13:05Z Sat (Reuters)"),
-    ("Target cut $60k", "StanChart, from $100k (Reuters)"),
+    (f"BTC {SLOT_BTC_SUN}", "05:28Z Sun (Finnhub)"),
+    (f"Sat low {SLOT_BTC_SAT_LOW}", "13:09Z Sat (Binance)"),
+    (f"Reuters {SLOT_BTC_SAT_REUTERS}", "Sat 13:05Z print"),
+    ("Target cut $60k", "StanChart Dec 4, from $100k"),
     ("Brent $91.63", "Fri close -1.41%"),
 ]
 mx = 190
@@ -489,33 +471,32 @@ assert mx <= 1012, f"market strip overflow {mx}"
 
 
 # ------------------------------------------------------------------- briefs
-# R2-4: brief set cut 15 -> 8 (6 cards here + BTC & StanChart in the
-# market strip). Every brief answers: what happened + when + source.
 briefs = [
     ("ASIA - S. CHINA SEA - PCG/REUTERS", TEAL,
-     "STANDOFF ENTERS DAY 10 SUNDAY",
+     "STANDOFF: DAY 11 SUNDAY",
      "Why: a research ship ringed by cutters.",
-     "Sat: CCG-4304 water-cannoned a Philippine vessel twice, 11 "
-     "bow crossings (closest 110m). Tan Suo Er Hao: day 10.",
-     "LIVE", "day 10 Sunday - PCG statement", "5-6 DEC"),
+     "Sat: CCG-4304 water-cannoned BRP Teresa Magbanua twice, 11 "
+     "bow crossings (110m). US Embassy condemned it Sunday.",
+     "LIVE", "day 11 Sunday - US condemns Sat action", "5-6 DEC"),
     ("ASIA - GULF - REUTERS/CENTCOM", ORANGE,
      "HORMUZ: MINE CLAIM UNVERIFIED",
      "Why: a fifth of world oil passes here.",
      "IRGC: 3 tankers mined - unverified (Reuters). CENTCOM: lanes "
-     "mine-free, 4,000+ escorted. Exports ~9M bpd (Kpler).",
+     "mine-free, 4,000+ escorted. Flows 53% of prewar (Kpler).",
      "RESULT", "claim vs CENTCOM denial", "4 DEC"),
     ("ASIA - GULF - CENTCOM/CNN", NAVY2,
      "F-16 DOWN FRIDAY; PILOT RESCUED",
      "Why: both sides dispute how it fell.",
-     "Pilot ejected off Oman Dec 4, drone-boat rescue, good "
-     "condition (CENTCOM). Cause probed; Iran claims US missile.",
-     "RESULT", "cause disputed - both sides printed", "4-5 DEC"),
+     "Pilot ejected off Oman Dec 4; drone-boat rescue (CENTCOM). "
+     "US review leans friendly fire; Iran says US missile. "
+     "Chief: premature.",
+     "RESULT", "cause unconfirmed - inquiry open", "4-5 DEC"),
     ("EUROPE - UKRAINE POWER - ENERGY MIN.", RED,
-     "SIX REGIONS LOSE POWER",
+     "SUNDAY: CUTS ACROSS UKRAINE",
      "Why: outages widen the strike's reach.",
-     "13 regions affected Saturday; six lost power (Energy "
-     "Ministry). Moscow confirmed a 'massive strike'.",
-     "RESULT", "13 regions affected Saturday", "5 DEC"),
+     "13 regions hit Sat; six lost power (Energy Ministry). "
+     "Ukrenergo: round-the-clock cuts in most regions Sunday.",
+     "RESULT", "Sunday cuts in force - Ukrenergo", "5-6 DEC"),
     ("ASIA - LEBANON - REUTERS", PURPLE,
      "HEZBOLLAH VOWS POLITICAL PUSH",
      "Why: arms giving way to street pressure.",
@@ -576,8 +557,8 @@ d.rounded_rectangle([568 * S, DY * S, 1012 * S, (DY + 38) * S],
 d.text((576 * S, (DY + 4) * S), "WEEK AHEAD (NOT COUNTED ABOVE)",
        font=F(COND_K, 11.5), fill=GOLD)
 for i, ln in enumerate([
-        "Fed decides Wed - 91.3% price +25bp (CME FedWatch).",
-        "Senate Saudi civil-nuclear vote 'within days'; USD/JPY 160.67 watch."]):
+        "Fed decides Wed - 95.6% price +25bp (CME FedWatch, Dec 5).",
+        "Chess G11 Mon; Eisenkot Knesset vote within a week if announced."]):
     d.text((576 * S, (DY + 16 + i * 10) * S), ln, font=F(REG, 9.5),
            fill=(216, 230, 250))
 assert DY + 38 <= 1000, f"bottom strip overflow {DY + 38}"
@@ -585,7 +566,7 @@ assert DY + 38 <= 1000, f"bottom strip overflow {DY + 38}"
 # -------------------------------------------------------------------- footer
 d.rectangle([0, 1002 * S, W, H], fill=NAVY)
 d.text((18 * S, 1007 * S),
-       "SOURCES: REUTERS - AP - CNN - IEC/THE STANDARD - CENTCOM - CAF - FIDE - FINNHUB",
+       "SOURCES: REUTERS - AP - CNN - ALKAMBA/IEC - CENTCOM - CAF - FIDE - FINNHUB",
        font=F(COND_B, 11), fill=(210, 224, 245))
 d.text((W - 18 * S, 1007 * S), "6 DEC 2026", font=F(COND_K, 13), fill=GOLD,
        anchor="ra")
