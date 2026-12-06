@@ -21,8 +21,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const PNG_SHA256 =
-  "cdc33acc226cb9a2e2e579f896b7835a5f073a457ecd68d08f9ab19b5cb2c21d";
-const PNG_BYTES = 339083;
+  "fc8442edbe04a941534d6c2a5265de116b7459e7a6aae776dafcabe164bafa04";
+const PNG_BYTES = 340011;
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
 function sha256Hex(data: Buffer): string {

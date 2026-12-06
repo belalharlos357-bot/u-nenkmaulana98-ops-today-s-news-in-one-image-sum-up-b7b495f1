@@ -26,16 +26,18 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "assets")
 
 # ------------------------------------------------------------- data slots
-SLOT_EDITION = "09:10Z"           # slots re-verified 2026-12-06 09:04Z
+SLOT_EDITION = "14:50Z"           # flip re-verified 2026-12-06 14:45Z
 SLOT_BTC = "$43,808"              # Finnhub Binance BTC/USDT 09:01:41Z
 SLOT_BTC_TIME = "09:01Z"
 SLOT_BTC_THRESHOLD = "$44,766"    # CryptoCompass Bitstamp weekly close
 SLOT_BTC_SAT_LOW = "$40,833"      # Binance Sat 13:09Z low
-# Gambia: IEC constituency sheets posted by 08:27Z, tallied by 3News.
-GAMBIA = [("Barrow", 110759, 55.6), ("Darboe", 55547, 27.9),
-          ("Bensouda", 19678, 9.9), ("Gibba", 9086, 4.6)]
-GAMBIA_VALID = 199126
-GAMBIA_OTHERS = 2497 + 947 + 612  # Darbo, Manneh, Touray (3News tally)
+# Gambia: IEC constituency sheets, 72.53% reporting at 14:03Z (Alkamba
+# Times tally; Seneweb 29/53 tally shares agree 39.4/33.7). Chairman
+# has not declared a winner.
+GAMBIA = [("Barrow", 242217, 39.8), ("Darboe", 208438, 34.3),
+          ("Gibba", 74341, 12.2), ("Bensouda", 74057, 12.2)]
+GAMBIA_VALID = 608038
+GAMBIA_OTHERS = 5748 + 2007 + 1230  # Darbo, Manneh, Touray (Alkamba tally)
 # Verdict-band slots (flip text only; layout frozen).
 F1_MODE = os.environ.get("F1_MODE", "LIVE")
 # Defaults are worst-case-length placeholders (longest plausible names),
@@ -315,8 +317,8 @@ assert uty <= AY + AH - 38, f"ukraine overflow {uty}"
 # Gambia
 GX, GW = 660, 352
 panel(GX, AY, GW, AH)
-kicker(GX + 12, AY + 8, "GAMBIA - IEC VIA 3NEWS - 6 Dec 2026", GREEN)
-gty = title_lines(GX + 12, AY + 28, "BARROW 55.6% ON 21 OF 53 SHEETS",
+kicker(GX + 12, AY + 8, "GAMBIA - IEC VIA ALKAMBA - 6 Dec 2026", GREEN)
+gty = title_lines(GX + 12, AY + 28, "BARROW 39.8% AS COUNT REACHES 72%",
                   22, GW - 24)
 # scene: marble drum + count bars
 GSX, GSY, GSW, GSH = GX + 8, gty + 2, GW - 16, 72
@@ -336,7 +338,7 @@ bx = GSX + 86
 for i, (name, votes, pct) in enumerate(GAMBIA):
     yy = GSY + 6 + i * 17
     d.text((bx * S, yy * S), name, font=F(COND_K, 12.5), fill=INK)
-    bw = 110 * pct / 55.6
+    bw = 110 * pct / 39.8
     col = [GREEN, BLUE, GOLD, GREY][i]
     d.rectangle([(bx + 74) * S, (yy + 2) * S, (bx + 74 + bw) * S,
                  (yy + 12) * S], fill=col)
@@ -344,8 +346,8 @@ for i, (name, votes, pct) in enumerate(GAMBIA):
            font=F(COND_K, 12.5), fill=INK, anchor="ra")
 assert GSW * GSH >= 0.35 * GW * AH, "gambia scene <35%"
 gty = para(GX + 12, GSY + GSH + 4,
-           "Sunday: Barrow 110,759; Darboe 55,547; Bensouda 19,678. "
-           "32 sheets to come.",
+           "Sunday: Barrow 242,217; Darboe 208,438; Gibba 74,341. "
+           "IEC not declared.",
            REG, 14, GW - 24, BODY, 2, leading=1.12)
 assert gty <= AY + AH - 4, f"gambia overflow {gty}"
 
@@ -599,7 +601,7 @@ d.text((1002 * S, (OY + 6) * S),
 # -------------------------------------------------------------------- footer
 d.rectangle([0, 1002 * S, W, H], fill=NAVY)
 d.text((18 * S, 1005 * S),
-       "SOURCES: CNN - JPOST - REUTERS - GUARDIAN - IEC/3NEWS - AP - XINHUA - KYIV INDEP. - FINNHUB",
+       "SOURCES: CNN - JPOST - REUTERS - GUARDIAN - IEC/ALKAMBA - AP - XINHUA - KYIV INDEP. - FINNHUB",
        font=F(COND_B, 12), fill=(210, 224, 245))
 d.text((W - 18 * S, 1006 * S), "6 DEC 2026", font=F(COND_K, 13), fill=GOLD,
        anchor="ra")
